@@ -41,15 +41,21 @@ export function decodePreset(bytes) {
   const orderStart=record(bytes,2,10);
   const chain=Array.from(bytes.subarray(orderStart,orderStart+10));
   const cloneInChain=chain.includes(9)&&!chain.includes(3);
-  const cloneMode=Boolean(mask&512)||cloneInChain;
   const order=cloneInChain?chain.filter(k=>k!==255).map(k=>k===9?3:k):chain.filter(k=>k!==9);
   if(order.length!==9||new Set(order).size!==9||order.some(k=>k>8))throw Error('Получена неверная цепочка эффектов.');
   const modelStart=record(bytes,3,40);
   const paramStart=record(bytes,4,320);
   const rawIds=Array.from({length:10},(_,i)=>view.getUint32(modelStart+i*4,true));
+  // Some dumps expose the active Clone ID in the AMP model field.
+  const ampCloneSlot=rawIds[3]-0x0f000000;
+  const ampIsClone=ampCloneSlot>=0&&ampCloneSlot<5;
+  const cloneMode=Boolean(mask&512)||cloneInChain||ampIsClone;
   const models=rawIds.map((id,k)=>{
     if(k===0)return 1;
-    if(k===9)return (id&255)<5?901+(id&255):null;
+    if(k===9){
+      const slot=ampIsClone?ampCloneSlot:id&255;
+      return slot<5?901+slot:null;
+    }
     return modelsByRaw[k]?.get(id)??HARDWARE_FXID_TO_INTERNAL_ID[id]??null;
   });
   const parameters=Array.from({length:80},(_,i)=>view.getFloat32(paramStart+i*4,true));
@@ -175,9 +181,8 @@ export const movable = id => orderDefault.includes(id)&&(id<2||id>5);
 
 async function exportRaw(slot) {
   const raw=await request(0x4f,[slot-1,0,0,0],508,10000);
-  if(raw.length!==508||raw.subarray(2,6).some(b=>b!==255))throw Error('Не удалось проверить сохранённый пресет.');
-  decodePreset(raw);
-  return raw;
+  if(raw.subarray(2,6).some(b=>b!==255))throw Error('Не удалось проверить сохранённый пресет '+slotCode(slot)+'.');
+  return raw.slice(0,508);
 }
 export async function savePreset(active,target,name) {
   const command=buildSavePresetCommand(target,name);
@@ -190,7 +195,12 @@ export async function savePreset(active,target,name) {
   return decodePreset(raw);
 }
 export async function exportFile(slot) {
-  return PrstParser.build(await exportRaw(slot),'Pocket Master');
+  try{
+    const raw=await exportRaw(slot);
+    return {bytes:PrstParser.build(raw,'Pocket Master'),name:PrstParser.readName(raw.subarray(6))};
+  }catch(error){
+    throw Error('Не удалось скачать '+slotCode(slot)+'. '+error.message);
+  }
 }
 export function inspectFile(buffer) {
   const parsed=PrstParser.parse(buffer);

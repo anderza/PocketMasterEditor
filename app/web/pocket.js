@@ -3,6 +3,7 @@ import {
   availableModels, selectPreset, setPower, setModel, isCloneProfile, setParameter, setField, moveBlock, reorderBlock, setOrder, movable,
   savePreset, exportFile, inspectFile, importFile, makeIR, validateClo, loadLibrarySlot, watchDevice
 } from './device.js';
+import {readBackup,storeBackup} from './library-backups.js';
 
 const $=id=>document.getElementById(id);
 window.esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
@@ -19,9 +20,11 @@ const editor=$('hardwareEditor');
 const banks=[...document.querySelectorAll('[data-bank]')];
 const presetBanks=[...document.querySelectorAll('[data-preset-bank]')];
 const controlIds=['importPreset','exportPreset','savePreset','refresh'];
+const slotMenu=$('slotMenu'), slotDownload=$('slotDownload');
 let bank='presets',presetBank='user',names=[],libraries={nam:[],ir:[]};
 let active=null,selected=3,dirty=false,busy=false,pendingFile=null,mediaTarget=null;
 let deviceReady=false,dragging=null;
+let menuTarget=null;
 
 function note(text,error=false) {
   $('hardwareMessage').textContent=text;
@@ -30,8 +33,12 @@ function note(text,error=false) {
 function power(block) {return Boolean(active.patch.mask&(1<<block))}
 function actualBlock(block) {return block===3&&active.patch.cloneMode?9:block}
 const isPocketName=name=>!/(smart[\s_-]*box|qme[\s_-]*20)/i.test(name)&&/(pocket|qme[\s_-]*10|sonic[\s_-]*(?:master|ake))/i.test(name);
-function modelLabel(model) {
-  if(model>=901&&model<=905)return libraries.nam[model-901]?.name||'Clone '+(model-900);
+function modelLabel(model,block) {
+  if(isCloneProfile(model)){
+    const item=libraries.nam[model-901];
+    return (item&&!item.empty&&item.name)||'NAM '+(model-900);
+  }
+  if(model===null&&block===9)return 'NAM / Clone';
   if(model>=416&&model<=420)return libraries.ir[model-416]?.name||'User IR '+(model-415);
   return effects[model]?.name??'Неизвестная модель';
 }
@@ -51,7 +58,8 @@ function populateList() {
     ).map(slot=>`<button class="slot ${slot===active.slot?'on':''}" type="button" data-slot="${slot}" ${busy?'disabled':''}>
      <span class="mono">${slotCode(slot)}</span><span>${esc(names[slot-1]||'—')}</span></button>`).join('');
   }else{
-    list.innerHTML=libraries[bank].map((item,i)=>`<div class="slot"><span class="mono">${bank.toUpperCase()} ${i+1}</span><span>${esc(item.empty?'Пусто':item.name)}</span></div>`).join('');
+    list.innerHTML=libraries[bank].map((item,i)=>`<button class="slot" type="button" data-library-slot="${i}" ${busy||item.empty?'disabled':''}>
+     <span class="mono">${bank.toUpperCase()} ${i+1}</span><span>${esc(item.empty?'Пусто':item.name)}</span></button>`).join('');
   }
   list.scrollTop=scroll;
 }
@@ -62,12 +70,13 @@ function status() {
   $('disconnect').hidden=!connection.isConnected;
   $('disconnect').disabled=busy;
   for(const id of ['usb','bluetooth'])$(id).disabled=busy||connection.isConnected;
-  for(const id of controlIds)$(id).disabled=busy||!connected||(id==='exportPreset'&&!(active?.slot<=50));
+  for(const id of controlIds)$(id).disabled=busy||!connected||!active;
   for(const element of [...banks,...presetBanks,$('slotSearch')])element.disabled=busy;
   const fieldset=editor.querySelector('fieldset');
   if(fieldset)fieldset.disabled=busy;
 }
 function render() {
+  closeSlotMenu();
   $('editorSource').textContent=active?'POCKET MASTER / '+slotCode(active.slot):'SONICAKE / QME‑10';
   $('currentTitle').textContent=active?names[active.slot-1]||slotCode(active.slot):'Pocket Master';
   populateList();
@@ -85,7 +94,7 @@ function render() {
     const paramBlock=actualBlock(selected);
     const model=patch.models[paramBlock];
     const definition=effects[model]??(paramBlock===9?effects[901]:null);
-    const title=paramBlock===9&&model===null?'NAM / Clone':modelLabel(model);
+    const title=modelLabel(model,paramBlock);
     const allowed=availableModels(selected,limits).filter(id=>effects[id]&&(id<416||id>420||!libraries.ir[id-416]?.empty));
     if(selected===3)for(let i=0;i<5;i++)if(!libraries.nam[i]?.empty&&libraries.nam[i]?.name)allowed.push(901+i);
     if(!allowed.includes(model))allowed.unshift(model);
@@ -95,7 +104,7 @@ function render() {
     }));
     const chain=patch.order.map(block=>`<div class="chain-card">
      <button type="button" data-real-block="${block}" draggable="${movable(block)}" data-movable="${movable(block)}" aria-pressed="${selected===block}">
-     ${MODULE_NAMES[block]}<small>${esc(modelLabel(patch.models[actualBlock(block)]))}</small></button>
+     ${MODULE_NAMES[block]}<small>${esc(modelLabel(patch.models[actualBlock(block)],actualBlock(block)))}</small></button>
      <button type="button" data-chain-power="${block}" class="chain-power" aria-pressed="${power(block)}"
       aria-label="${MODULE_NAMES[block]} · Включение эффекта" title="${power(block)?'Выключить':'Включить'} ${MODULE_NAMES[block]}"></button></div>`).join('');
     editor.innerHTML=`<fieldset class="editor-shell" ${busy?'disabled':''}><section class="box">
@@ -104,7 +113,7 @@ function render() {
      <div class="bar"><h2>${MODULE_NAMES[selected]}</h2><div class="tools">
      ${movable(selected)?[-1,1].map(dir=>`<button type="button" class="square" data-move="${dir}" ${moveBlock(patch.order,selected,dir)?'':'disabled'} aria-label="${dir<0?'Переместить эффект влево':'Переместить эффект вправо'}">${dir<0?'←':'→'}</button>`).join(''):''}
      <label><input id="effectOn" type="checkbox" ${power(selected)?'checked':''}> Включён</label>
-     <select id="model" aria-label="Модель эффекта">${allowed.map(id=>`<option value="${id??''}" ${id===model?'selected':''}>${esc(modelLabel(id))}</option>`).join('')}</select>
+     <select id="model" aria-label="Модель эффекта">${allowed.map(id=>`<option value="${id??''}" ${id===model?'selected':''}>${esc(modelLabel(id,id===model?paramBlock:selected))}</option>`).join('')}</select>
      </div></div>
      ${renderGear(selected,definition?{...definition,origin:definition.descriptionEn,params}:null,title,
       paramBlock===9?patch.parameters.map((v,i)=>i>=24&&i<32?patch.parameters[i+48]:v):patch.parameters,power(selected))}
@@ -294,16 +303,67 @@ $('refresh').onclick=()=>run(async()=>{
   active=current;presetBank=active.slot>50?'factory':'user';
   await syncLibraries();
 });
-function download(bytes,name) {
-  const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
-  const link=document.createElement('a');link.href=url;link.download=name;link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),2000);
+function download(file,name) {
+  const blob=file instanceof Blob?file:new Blob([file],{type:'application/octet-stream'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');link.href=url;link.download=name;
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-$('exportPreset').onclick=()=>run(async()=>{
-  const slot=active.slot;
-  download(await exportFile(slot),`${slotCode(slot)}-${asciiName(names[slot-1])}.prst`);
-  note('Скачан пресет из памяти процессора.');
+function downloadPreset(slot) {
+  return run(async()=>{
+    note('Читаю пресет '+slotCode(slot)+' из памяти Pocket Master…');
+    const {bytes,name}=await exportFile(slot);
+    const filename=(name||names[slot-1]||'Preset').replace(/[<>:"/\\|?*]/g,'_').trim();
+    download(bytes,`${slotCode(slot)}-${filename}.prst`);
+    note('Пресет '+slotCode(slot)+' скачан из памяти процессора.');
+  },{syncAfterError:false});
+}
+$('exportPreset').onclick=()=>downloadPreset(active.slot);
+function backupKey(kind,index,name) {
+  const device=connection.connectionType==='ble'?connection.bleDevice?.id:connection.midiInput?.id;
+  return JSON.stringify([connection.connectionType,device??connection.deviceName,kind,index,name]);
+}
+function closeSlotMenu() {
+  slotMenu.hidden=true;menuTarget=null;
+}
+function openSlotMenu(row,x,y) {
+  if(!row||row.disabled||!active||busy||!connection.isConnected)return false;
+  const kind=bank,index=Number(kind==='presets'?row.dataset.slot:row.dataset.librarySlot);
+  if(!Number.isInteger(index))return false;
+  menuTarget={kind,index,row};
+  slotDownload.textContent=kind==='presets'?'Скачать пресет':kind==='nam'?'Скачать профиль NAM / CLO':'Скачать импульс IR';
+  slotMenu.hidden=false;
+  slotMenu.style.left=Math.max(4,Math.min(x,innerWidth-slotMenu.offsetWidth-4))+'px';
+  slotMenu.style.top=Math.max(4,Math.min(y,innerHeight-slotMenu.offsetHeight-4))+'px';
+  slotDownload.focus();
+  return true;
+}
+$('slotList').oncontextmenu=event=>{
+  if(openSlotMenu(event.target.closest('button.slot'),event.clientX,event.clientY))event.preventDefault();
+};
+$('slotList').onkeydown=event=>{
+  if(event.key!=='ContextMenu'&&!(event.shiftKey&&event.key==='F10'))return;
+  const bounds=event.target.getBoundingClientRect();
+  if(openSlotMenu(event.target.closest('button.slot'),bounds.left,bounds.bottom))event.preventDefault();
+};
+document.addEventListener('pointerdown',event=>{if(!slotMenu.contains(event.target))closeSlotMenu()});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&menuTarget){menuTarget.row.focus();closeSlotMenu();event.preventDefault()}
 });
+slotDownload.onclick=()=>{
+  if(!menuTarget)return;
+  const {kind,index}=menuTarget;
+  closeSlotMenu();
+  if(kind==='presets'){void downloadPreset(index);return}
+  void run(async()=>{
+    const remote=(await readLibrary(kind))[index];
+    const file=remote&&!remote.empty?await readBackup(backupKey(kind,index,remote.name)):null;
+    if(!file)throw Error('Для этой ячейки нет локальной копии. Pocket Master передаёт название, а чтение самого файла не подтверждено.');
+    download(file,file.name);
+    note('Скачана локальная копия «'+file.name+'».');
+  },{syncAfterError:false});
+};
 function openWriteDialog(parsed) {
   pendingFile=parsed;
   $('writeTitle').textContent=parsed?'Импорт пресета':'Сохранить пресет';
@@ -397,7 +457,11 @@ $('toneFile').onchange=event=>{
       /\.nam$/i.test(file.name)?await convertNam(file):validateClo(new Uint8Array(await file.arrayBuffer()));
     await loadLibrarySlot(kind,index,name,data,(n,total)=>note(`Запись ${kind.toUpperCase()} · ${n}/${total}`));
     libraries[kind]=await readLibrary(kind);
-    note(`${kind.toUpperCase()} ${index+1} · «${name}» подтверждён процессором.`);
+    const confirmed=`${kind.toUpperCase()} ${index+1} · «${name}» подтверждён процессором.`;
+    try{
+      await storeBackup(backupKey(kind,index,libraries[kind][index].name),file);
+      note(confirmed);
+    }catch{note(confirmed+' Локальную копию сохранить не удалось.',true)}
   });
 };
 function heartbeat(){fetch('/heartbeat',{cache:'no-store'}).catch(()=>{})}

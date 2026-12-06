@@ -2,14 +2,15 @@
 
 Редактор пресетов **Sonicake Pocket Master (QME‑10)** для Windows x64. Работает с подключённым процессором по USB MIDI или Bluetooth LE MIDI.
 
-**[Скачать установщик 1.0.1 для Windows x64](https://github.com/anderza/PocketMasterEditor/releases/download/v1.0.1/Pocket-Master-Editor-Setup-1.0.1-x64.exe)** · [Релизы](https://github.com/anderza/PocketMasterEditor/releases)
+**[Скачать установщик 1.0.2 для Windows x64](https://github.com/anderza/PocketMasterEditor/releases/download/v1.0.2/Pocket-Master-Editor-Setup-1.0.2-x64.exe)** · [Релизы](https://github.com/anderza/PocketMasterEditor/releases)
 
 ## Возможности
 
 - Читает пресеты с процессора, редактирует цепочку эффектов и параметры, записывает пресеты и работает с файлами `.prst`.
 - Загружает совместимые профили **NAM / CLO** и кабинетные импульсы **IR / WAV**.
 - Команда **«Выбрать в AMP»** в разделе **NAM** назначает загруженный профиль активному пресету. В AMP доступны **Gain, Vol, Bass, Middle и Treble**.
-- В версии 1.0.1 обновлена обработка Bluetooth-пакетов и исправлен выбор пользовательского профиля в режиме Clone.
+- Правый клик в левом списке скачивает сохранённый пресет в `.prst`. В AMP отображается имя выбранного профиля NAM.
+- В списках NAM и IR правый клик сохраняет исходный файл, ранее загруженный через этот редактор и сохранённый в его локальной библиотеке.
 
 ## Подключение
 
