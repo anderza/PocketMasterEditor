@@ -1,0 +1,59 @@
+name: Build Windows
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - app/**
+      - nam-dsp/**
+      - setup.nsi
+      - SOURCE-README.txt
+      - .github/workflows/build-windows.yml
+  pull_request:
+    paths:
+      - app/**
+      - nam-dsp/**
+      - setup.nsi
+      - SOURCE-README.txt
+      - .github/workflows/build-windows.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nsis zip
+      - name: Check JavaScript
+        run: |
+          for file in app/web/device.js app/web/pocket.js app/web/vendor/core/connection.js; do
+            node --input-type=module --check < "$file"
+          done
+      - name: Compile and package
+        shell: bash
+        run: |
+          set -euo pipefail
+          app_file=$(sed -n 's/^  File "\(Pocket Master Editor.*\.exe\)"/\1/p' setup.nsi)
+          test -n "$app_file"
+          (
+            cd app
+            GO111MODULE=off GOOS=windows GOARCH=amd64 CGO_ENABLED=0 \
+              go build -trimpath -ldflags="-s -w -H windowsgui" -o "../$app_file" .
+          )
+          zip -q -r Pocket-Master-Editor-Source.zip SOURCE-README.txt app nam-dsp setup.nsi
+          makensis -V2 setup.nsi
+          mv ../Pocket-Master-Editor-Setup-*-x64.exe .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pocket-Master-Editor-Windows-x64
+          path: Pocket-Master-Editor-Setup-*-x64.exe
+          if-no-files-found: error

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Master Editor 1.0.1</title>
+<style>
+:root{color-scheme:dark;--base:#101215;--panel:#191c20;--line:#30353a;--sub:#a7afb8;--ink:#f4f3ef;--gold:#ffb657;--green:#a4d5a5;--mono:Consolas,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--ink);font:14px system-ui,Segoe UI,sans-serif}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button,input,select{border:1px solid var(--line);border-radius:8px;background:#22262b;padding:9px 12px}button:hover{border-color:var(--gold)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button:disabled{opacity:.42;cursor:default}input[type=range]{accent-color:var(--accent,var(--gold));padding:0;width:100%;margin:16px 0 0}button.primary{background:var(--gold);border-color:var(--gold);color:#23180b;font-weight:800}.muted{color:var(--sub)}.mono{font-family:var(--mono)}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:12px;background:#16181b}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.3px}.mark{display:grid;place-items:center;width:34px;height:34px;background:var(--gold);color:#24190e;border-radius:8px;font:800 16px var(--mono)}.brand small{margin-left:7px;color:var(--sub);font:12px var(--mono)}.head-actions,.tools,.panel-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.status{color:var(--sub);font:12px var(--mono)}.status:before{content:'';display:inline-block;width:7px;height:7px;margin:0 7px 1px 0;border-radius:50%;background:var(--gold)}
+.layout{min-height:calc(100vh - 68px);display:grid;grid-template-columns:252px minmax(0,1fr)}aside{border-right:1px solid var(--line);background:#15171a;min-width:0;padding:16px;display:flex;flex-direction:column;gap:13px}nav{display:grid;gap:4px}nav button{background:transparent;border-color:transparent;text-align:left;padding:9px 10px;color:var(--sub);display:flex;gap:10px;align-items:center}nav button[aria-current=true]{background:#30271e;color:#ffe0b0;border-color:#51402c}nav button span{width:20px;text-align:center;color:var(--gold)}.aside-list{overflow:auto;max-height:calc(100vh - 331px);min-height:140px;padding-right:3px;scrollbar-color:#45484d transparent}.slot{width:100%;padding:8px;text-align:left;display:flex;align-items:center;gap:9px;margin:3px 0;background:transparent;border-color:transparent;color:var(--sub)}.slot span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slot.on{color:var(--ink);background:#2b2924;border-color:#554433}.slot .mono{color:var(--gold);font-size:12px}.aside-title{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--sub)}aside input{width:100%}main{min-width:0;padding:25px clamp(16px,3vw,42px) 25px;display:flex;flex-direction:column;gap:19px}.top{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap}.crumb{font:12px var(--mono);color:var(--sub);letter-spacing:.06em}h1{font-size:clamp(28px,4vw,47px);letter-spacing:-.05em;line-height:1.04;margin:7px 0 0}h2,h3,p{margin:0}h2{font-size:16px}h3{font-size:19px}.subline{font:12px var(--mono);color:var(--sub);margin-top:8px}.box{border:1px solid var(--line);border-radius:13px;background:var(--panel);overflow:hidden}.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}.bar small{color:var(--sub)}.chain{display:flex;gap:7px;padding:14px;overflow-x:auto;background:radial-gradient(ellipse at 42% 0,#352d20 0,transparent 58%),#1b1d20;scrollbar-color:#45484d transparent}.block{display:flex;flex:1 0 76px;min-width:76px;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:9px;background:#202328;position:relative;padding:0;overflow:hidden}.block.active{border-color:var(--tone);box-shadow:inset 0 0 0 1px var(--tone)}.block.selected{outline:2px solid var(--gold);outline-offset:2px}.block.off{opacity:.7}.block button{background:transparent;border:0;border-radius:0;text-align:left;padding:9px 7px 7px;width:100%}.block b{display:block;color:var(--tone);font:800 13px var(--mono);margin-bottom:5px}.block em{display:block;font:10px system-ui;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.block button.power{height:25px;padding:0 7px;color:var(--sub);border-top:1px solid var(--line);font-size:10px}.block.active button.power{color:var(--green)}.main-grid{display:grid;grid-template-columns:minmax(0,1fr) 241px;align-items:start;gap:16px}.editor{min-width:0}.face{--accent:#ffb657;padding:15px 18px 19px;background:linear-gradient(180deg,#302b24 0%,#1d2024 66%);box-shadow:inset 0 1px #ffffff10}.hardware{margin:7px 0 16px;padding:13px 15px;background:repeating-linear-gradient(45deg,#242220 0 2px,#2a2622 2px 4px);border:1px solid #595047;border-radius:8px;display:flex;align-items:center;gap:10px;justify-content:space-between}.hardware strong{letter-spacing:.07em;color:#e5cda9}.led{background:var(--accent);width:7px;height:7px;border-radius:99px;box-shadow:0 0 12px var(--accent)}.control-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(99px,1fr));gap:10px}.control{padding:10px 8px 8px;border:1px solid #ffffff13;border-radius:9px;text-align:center;background:#17191d80;font-size:12px;color:var(--sub)}.dial{width:53px;height:53px;margin:6px auto 9px;border-radius:50%;border:3px solid #555759;background:radial-gradient(circle at 30% 25%,#565759,#27292d 65%,#16181a);box-shadow:0 3px 7px #000b;position:relative;transform:rotate(var(--angle,0deg))}.dial:after{content:'';position:absolute;top:3px;left:calc(50% - 1px);width:3px;height:13px;border-radius:3px;background:var(--accent)}output{display:block;color:var(--ink);font:13px var(--mono);margin-top:5px}.cfg{display:grid;gap:10px;padding:13px}.cfg label,.fields label{display:grid;gap:5px;color:var(--sub);font-size:12px}.cfg input,.cfg select,.fields input,.fields select{width:100%;min-width:0}.field-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:15px}.field-grid label{display:grid;gap:6px;color:var(--sub)}.field-grid input,.field-grid select{width:100%}.secondary{display:flex;gap:4px;padding:10px 15px;flex-wrap:wrap}.secondary button{background:transparent}.secondary button[aria-pressed=true]{color:var(--gold);border-color:#795c37;background:#28231d}.content-body{padding:14px 15px}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}.table th{color:var(--sub);font-size:12px}.table td:last-child{text-align:right}.table td button{padding:5px 8px;margin:2px}.table .mono{color:var(--gold)}.transfer{max-width:750px}.card-note{padding:12px 15px;color:var(--sub);line-height:1.55}.connected{color:var(--green)}dialog{width:min(490px,calc(100% - 30px));border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:20px}dialog::backdrop{background:#0009}dialog p{margin:10px 0 15px;line-height:1.5}.toast{position:fixed;right:18px;bottom:18px;background:#302819;border:1px solid #766043;padding:12px 15px;border-radius:9px;max-width:min(420px,90vw);z-index:5;box-shadow:0 6px 24px #0008}.toast[hidden]{display:none}canvas{width:100%;height:90px;display:block;margin:10px 0;background:#191c20;border-radius:8px}footer{color:var(--sub);font-size:12px;margin-top:auto;padding-top:4px}.file{display:none}
+@media(max-width:1020px){.main-grid{grid-template-columns:1fr}.cfg{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}}
+@media(max-width:710px){header{height:auto;min-height:61px;padding:10px 12px;flex-wrap:wrap}.layout{grid-template-columns:minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid var(--line);padding:10px;gap:8px}nav{grid-template-columns:repeat(2,minmax(0,1fr))}.aside-list{min-height:0;max-height:120px}.brand small{display:none}main{padding:16px 12px}.table th,.table td{padding:7px 4px}.bar{padding:10px}.face{padding:10px}.control-grid{grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}}
+
+header{position:sticky;top:0;z-index:2}aside{min-height:0}.aside-list{max-height:calc(100vh - 220px)}
+.hardware-tools{display:flex;gap:8px;flex-wrap:wrap}.notice{margin:0;line-height:1.55}.editor-shell{margin:0;border:0;padding:0;min-width:0}.editor-shell:disabled{opacity:.72}
+button[data-real-block]{flex:1;min-width:74px;padding:12px 8px}button[data-real-block] small{display:block;color:var(--sub);padding-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px;margin:auto}
+.welcome{padding:30px 22px;display:grid;gap:9px}.device-files{display:grid;gap:10px;padding:12px 15px}.device-files[hidden]{display:none}
+@media(max-width:710px){.aside-list{max-height:165px}.layout{grid-template-columns:1fr}}
+</style><link rel="stylesheet" href="gear.css"><link rel="stylesheet" href="compact.css"><link rel="stylesheet" href="chain-editor.css"><link rel="stylesheet" href="ice.css"><link rel="icon" href="app-icon.ico"></head>
+<body>
+<header>
+ <div class="brand"><img src="app-icon.png" width="36" height="36" alt=""><div>Pocket Master Editor</div></div>
+ <div class="tools"><span id="connectionStatus" role="status">Процессор отключён</span>
+ <button id="usb" type="button" class="primary">Подключить USB</button>
+ <button id="bluetooth" type="button">Bluetooth</button>
+ <button id="disconnect" type="button" hidden>Отключить</button></div>
+</header>
+<div class="layout">
+ <aside aria-label="Пресеты и профили">
+  <div class="bank-tabs" role="group" aria-label="Разделы">
+   <button data-bank="presets" aria-pressed="true">Пресеты</button>
+   <button data-bank="nam" aria-pressed="false">NAM</button>
+   <button data-bank="ir" aria-pressed="false">IR</button>
+  </div>
+  <div id="presetBanks" class="preset-banks" role="group" aria-label="Банки пресетов">
+   <button data-preset-bank="user" aria-pressed="true">User</button>
+   <button data-preset-bank="factory" aria-pressed="false">Factory</button>
+  </div>
+  <input id="slotSearch" placeholder="Поиск по номеру или имени" aria-label="Поиск по номеру или имени">
+  <div class="aside-list" id="slotList"></div>
+  <button id="refresh" type="button" disabled>Обновить с процессора</button>
+ </aside>
+ <main>
+  <div class="top">
+   <div><div class="crumb" id="editorSource">SONICAKE / QME‑10</div><h1 id="currentTitle">Pocket Master</h1></div>
+   <div class="tools">
+    <button id="importPreset" type="button" disabled>Открыть .prst</button>
+    <button id="exportPreset" type="button" disabled>Скачать .prst</button>
+    <button id="savePreset" type="button" class="primary" disabled>Сохранить в Pocket Master</button>
+   </div>
+  </div>
+  <p class="notice" id="hardwareMessage" role="status"></p>
+  <div id="hardwareEditor"></div>
+ </main>
+</div>
+<input class="file" id="prstFile" type="file" accept=".prst">
+<input class="file" id="toneFile" type="file">
+<dialog id="writeDialog">
+ <form method="dialog" class="write-form">
+  <h3 id="writeTitle"></h3>
+  <label>Ячейка User<select id="writeSlot" required></select></label>
+  <label id="writeNameRow">Название<input id="writeName" maxlength="10" required pattern="[ -~]{1,10}"></label>
+  <p id="writeHint"></p>
+  <div class="tools"><button value="cancel" formnovalidate>Отмена</button><button class="primary" value="commit">Записать</button></div>
+ </form>
+</dialog>
+<link rel="stylesheet" href="pocket.css">
+<script src="gear.js"></script>
+<script type="module" src="pocket.js"></script>
+</body></html>

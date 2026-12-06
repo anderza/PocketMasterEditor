@@ -1,0 +1,58 @@
+html,body{height:100%;overflow:hidden}
+body{display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{height:auto;min-height:54px;padding:8px 17px}
+.layout{min-height:0;height:100%;grid-template-columns:220px minmax(0,1fr)}
+aside{padding:10px;gap:7px;min-height:0;min-width:0}
+.aside-list{flex:1;min-height:0;max-height:none;overflow:hidden;padding-right:0}
+.slot{margin:1px 0;padding:6px 7px;min-height:33px}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:6px;font:12px var(--mono);color:var(--sub)}
+.pager button{padding:4px 11px}
+main{min-height:0;overflow:hidden;padding:11px 15px;gap:7px}
+h1{font-size:clamp(23px,3vw,34px);margin-top:4px}
+.notice{line-height:1.28;font-size:12px;min-height:16px}
+#hardwareEditor{min-height:0;flex:1;display:grid;grid-template-rows:minmax(0,1fr)}
+#hardwareEditor .editor-shell{min-height:0;width:100%}
+#hardwareEditor .editor-shell>.box{height:100%;display:grid;grid-template-rows:auto auto auto auto minmax(0,1fr) auto}
+#hardwareEditor .gear-stage{min-height:0;padding:10px 12px 13px;overflow:hidden;container-type:size}
+.bar{padding:6px 11px;gap:6px}
+.bar button,.bar select,.top button{padding:5px 8px}
+.chain{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding:6px 8px;overflow:hidden}
+button[data-real-block]{min-width:0;padding:6px 2px;font-size:12px}
+button[data-real-block] small{max-width:100%;font-size:9px;padding-top:2px}
+.field-grid{padding:6px 10px;gap:6px}
+.field-grid label{gap:2px;font-size:11px}
+.field-grid input,.field-grid select{padding:4px 7px}
+.gear-unit{padding-block:7px}.gear-brand{padding-block:2px 6px}
+.gear-unit[data-gear-form="pedal"],.gear-unit[data-gear-form="delay"],.gear-unit[data-gear-form="reverb"],.gear-unit[data-gear-form="round"]{min-height:0}
+.gear-unit[data-gear-form="pedal"][data-gear-skin="green"]{min-height:0;padding-block:9px}
+.gear-base,[data-gear-skin="green"] .gear-base{min-height:0;padding:7px 0 2px}
+.gear-controls{padding:5px 4px;gap:5px 8px}.gear-control{gap:3px}
+.gear-grille,.gear-unit[data-gear-form="cabinet"] .gear-grille{min-height:70px;max-height:150px;padding:4px}
+.gear-grille i{width:min(70%,102px)}.gear-grille[data-speakers="4"] i{width:min(64%,63px)}
+.gear-fader{max-height:85px}
+.nam-tools{min-height:4px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:2px 9px;border-bottom:1px solid var(--line);font-size:11px}
+.nam-tools:empty{border:0}.nam-tools button{padding:4px 7px}
+.nam-form{display:grid;gap:9px;padding:10px 6px}
+.nam-form label{display:grid;gap:4px;font-size:12px;color:var(--sub);min-width:0}
+.nam-form input,.nam-form select{min-width:0;width:100%;padding:5px 7px}
+.nam-form [hidden]{display:none}
+.nam-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+dialog{max-height:calc(100dvh - 26px);overflow:auto}
+.bank-tabs{display:grid;grid-template-columns:1.55fr 1fr .8fr;gap:4px}
+.bank-tabs button{min-width:0;padding:5px 2px;font-size:11px}
+.bank-tabs button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.bank-tabs button:focus-visible{outline-offset:0}
+.slot-menu{position:fixed;z-index:5;display:grid;gap:7px;width:min(246px,calc(100vw - 12px));padding:10px;border:1px solid var(--line);background:var(--panel);box-shadow:0 6px 24px #0009}
+.slot-menu[hidden]{display:none}
+.slot-menu strong{overflow-wrap:anywhere}
+.slot-menu button{text-align:left}
+.slot-menu p{font-size:12px;line-height:1.35}
+@container (height < 265px) {
+ .gear-unit{scale:.83}
+ .gear-grille,.gear-unit[data-gear-form="cabinet"] .gear-grille{min-height:56px;max-height:100px}
+ .gear-grille i{max-width:70px}.gear-grille[data-speakers="4"] i{max-width:42px}
+}
+@container (height < 210px) { .gear-unit{scale:.68} }
+@container (height < 145px) { .gear-unit{scale:.50} }
+@media(max-width:900px){.layout{grid-template-columns:165px minmax(0,1fr)}main{padding:7px}.field-grid{grid-template-columns:2fr 1fr 1fr}.gear-control{flex-basis:57px}}
+@media(max-width:700px){.layout{grid-template-columns:115px minmax(0,1fr)}aside{border-right:1px solid var(--line);border-bottom:0}.chain{grid-template-columns:repeat(5,minmax(0,1fr))}.head-actions{gap:4px}header{gap:4px}.top .tools{gap:4px}.gear-brand strong{font-size:18px}}

@@ -1,0 +1,18 @@
+button:not(.gear-knob):not(.gear-stomp),select,input:not([type=checkbox]):not([type=range]){border-radius:0}
+button.square{width:30px;height:30px;flex:0 0 30px;padding:0;display:inline-grid;place-items:center;line-height:1;font-size:17px}
+.chain{grid-template-columns:repeat(9,minmax(0,68px));justify-content:center;overflow:visible}
+.chain-card{position:relative;display:grid;grid-template-rows:minmax(0,1fr) 19px;min-width:0;aspect-ratio:1;border:1px solid #385672;background:#1b3249}
+.chain-card:has([data-real-block][aria-pressed=true]){background:#214b6c;border-color:#75d0ff}
+.chain-card button[data-real-block]{position:relative;min-width:0;padding:2px 2px 0;border:0;box-shadow:none;background:none;line-height:1.15;color:var(--sub)}
+.chain-card button[data-real-block][aria-pressed=true]{color:var(--gold)}
+button[data-real-block]>small{max-width:100%;margin-inline:auto}
+.chain button.chain-power{display:grid;place-items:center;min-width:0;padding:0;border:0;background:none}
+.chain-power::before{content:"";width:68%;height:4px;border-radius:2px;background:#0e2030;box-shadow:inset 0 1px 1px #0008}
+.chain-power:hover:not(:disabled)::before{outline:1px solid #e3a26f}
+.chain-power[aria-pressed=true]::before{background:#ff892a;box-shadow:0 0 6px #ff832d99,inset 0 1px #ffce93}
+.chain-card button:focus-visible{outline:1px solid #e8f6ff;outline-offset:-2px}
+button[data-real-block][data-movable=true]{cursor:grab;touch-action:none;user-select:none}
+button[data-real-block].drag-source{opacity:.42;cursor:grabbing}
+button[data-real-block][data-drop-edge]::after{position:absolute;content:"";top:2px;bottom:2px;width:3px;background:var(--gold);box-shadow:0 0 7px var(--gold);z-index:1}
+button[data-drop-edge=before]::after{left:-5px}button[data-drop-edge=after]::after{right:-5px}
+@media(max-width:700px){.chain{grid-template-columns:repeat(5,minmax(0,52px));justify-content:start}}
