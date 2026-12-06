@@ -5,7 +5,7 @@ import {
   calculateSonicakeCRC16, decodeNativePresetNames, HARDWARE_FXID_TO_INTERNAL_ID,
   MODULE_NAMES
 } from './vendor/core/protocol.js';
-import {PrstParser} from './vendor/core/prst-parser.js';
+import {PrstParser,POCKET_MASTER_RAW_SIZE,PRESET_RAW_SIZE} from './vendor/core/prst-parser.js';
 
 export {connection, MODULE_NAMES};
 export const delay = ms => new Promise(resolve=>setTimeout(resolve,ms));
@@ -180,9 +180,12 @@ export function setOrder(order) {
 export const movable = id => orderDefault.includes(id)&&(id<2||id>5);
 
 async function exportRaw(slot) {
-  const raw=await request(0x4f,[slot-1,0,0,0],508,10000);
-  if(raw.subarray(2,6).some(b=>b!==255))throw Error('Не удалось проверить сохранённый пресет '+slotCode(slot)+'.');
-  return raw.slice(0,508);
+  const raw=await request(0x4f,[slot-1,0,0,0],6,8000);
+  if(![POCKET_MASTER_RAW_SIZE,PRESET_RAW_SIZE].includes(raw.length)||raw.subarray(2,6).some(b=>b!==255)){
+    throw Error('Pocket Master вернул неподдерживаемый ответ для '+slotCode(slot)+' ('+raw.length+' байт).');
+  }
+  if(raw.length===POCKET_MASTER_RAW_SIZE)decodePreset(raw);
+  return raw;
 }
 export async function savePreset(active,target,name) {
   const command=buildSavePresetCommand(target,name);
@@ -203,6 +206,9 @@ export async function exportFile(slot) {
   }
 }
 export function inspectFile(buffer) {
+  if(buffer.byteLength===515){
+    throw Error('Для записи этого 515-байтного файла используй Sonicake Manager. Этот формат поддерживается здесь при скачивании.');
+  }
   const parsed=PrstParser.parse(buffer);
   if(!/^(pocket master|qme[- ]?10)( |$)/i.test(parsed.header))throw Error('Выбери файл .prst для Sonicake Pocket Master.');
   decodePreset(parsed.raw);

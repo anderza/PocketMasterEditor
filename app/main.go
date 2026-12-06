@@ -22,7 +22,7 @@ var skin embed.FS
 
 const addr = "127.0.0.1:29768"
 const appURL = "http://" + addr + "/"
-const editorVersion = "1.0.2"
+const editorVersion = "1.0.3"
 
 func notify(message string) {
 	text, _ := syscall.UTF16PtrFromString(message)

@@ -11,7 +11,7 @@ import (
 )
 
 const applicationID = "PocketMasterEditor.Desktop"
-const editorWindowTitle = "Pocket Master Editor 1.0.2"
+const editorWindowTitle = "Pocket Master Editor 1.0.3"
 
 type winGUID struct {
 	a    uint32

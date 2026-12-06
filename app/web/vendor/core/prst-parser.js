@@ -14,6 +14,8 @@ export const PRST_SIZE = 527;
 export const PRST_HEADER_SIZE = 25;
 export const PRESET_BODY_SIZE = 502;
 export const PRESET_RAW_SIZE = 508;
+export const POCKET_MASTER_RAW_SIZE = 496;
+const POCKET_MASTER_FILE_SIZE = 515;
 const NAME_SIZE = 16;
 
 export class PrstParser {
@@ -45,6 +47,15 @@ export class PrstParser {
 
   /** Build a .prst file from a 508-byte pedal export image */
   static build(raw, header = 'Smart Box') {
+    if (header === 'Pocket Master' && raw instanceof Uint8Array && raw.length === POCKET_MASTER_RAW_SIZE) {
+      const out = new Uint8Array(POCKET_MASTER_FILE_SIZE);
+      out.set(new TextEncoder().encode(header));
+      out[18] = 2;
+      const record = raw.subarray(2);
+      out[20] = calculateCRC8(record);
+      out.set(record, 21);
+      return out;
+    }
     if (!(raw instanceof Uint8Array) || raw.length !== PRESET_RAW_SIZE) {
       throw new Error('Dati preset non validi per il file .prst.');
     }
@@ -72,3 +83,5 @@ export class PrstParser {
     return copy;
   }
 }
+import {calculateCRC8} from './protocol.js';
+
